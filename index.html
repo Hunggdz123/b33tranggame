@@ -613,7 +613,7 @@
 
       function showPortDetails(port, section) {
         const portKey = port.dataset.port.toLowerCase();
-        const location = headquarters[portKey] || 'Campuchia';
+        const location = sanCamPorts.includes(portKey) ? 'Campuchia' : (headquarters[portKey] || 'Campuchia');
         const agencyLevel = ['b33', 'e39'].includes(portKey) ? 'Cấp 0' : 'Cấp 1';
         const securityLevel = ['b33', 'e39'].includes(portKey)
           ? 'Cao'
