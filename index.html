@@ -1,0 +1,1164 @@
+﻿<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bảng cổng</title>
+    <style>
+      :root {
+        --bg: #0c1118;
+        --panel: #151c25;
+        --panel-2: #1b2530;
+        --border: #2a3743;
+        --text: #f3f6f8;
+        --muted: #8d9aa7;
+        --accent: #52b7dc;
+        --accent-soft: rgba(82, 183, 220, 0.14);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-width: 320px;
+        color: var(--text);
+        background: radial-gradient(circle at 50% -20%, #263746 0, var(--bg) 42%);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      .app { min-height: 100vh; padding: 24px clamp(16px, 4vw, 56px) 40px; }
+      .app { display: none; }
+      .app.is-authenticated { display: block; }
+      .login-screen {
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        padding: 20px;
+        background: radial-gradient(circle at 50% 20%, #263f50 0, var(--bg) 52%);
+      }
+      .login-card {
+        width: min(390px, 100%);
+        padding: 32px 28px 28px;
+        background: linear-gradient(145deg, #1d2b37, #111a23 78%);
+        border: 1px solid rgba(82, 183, 220, .5);
+        border-radius: 20px;
+        box-shadow: 0 24px 70px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.06);
+      }
+      .login-logo { display: grid; width: 52px; height: 52px; margin: 0 auto 18px; place-items: center; color: #071017; background: var(--accent); border-radius: 16px; font-size: 24px; font-weight: 900; box-shadow: 0 0 28px rgba(82,183,220,.25); }
+      .login-title { margin: 0; color: var(--text); font-size: 23px; text-align: center; }
+      .login-subtitle { margin: 8px 0 24px; color: var(--muted); font-size: 13px; text-align: center; }
+      .login-field { display: block; margin-top: 14px; color: #c9d6dd; font-size: 12px; font-weight: 700; }
+      .login-input { width: 100%; margin-top: 7px; padding: 12px 13px; color: var(--text); background: rgba(8,16,23,.66); border: 1px solid var(--border); border-radius: 9px; outline: none; }
+      .login-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+      .login-button { width: 100%; margin-top: 22px; padding: 12px; color: #071017; background: var(--accent); border: 0; border-radius: 9px; cursor: pointer; font-weight: 800; transition: .18s ease; }
+      .login-button:hover { background: #79d4ef; transform: translateY(-1px); box-shadow: 0 9px 22px rgba(82,183,220,.2); }
+      .login-error { min-height: 18px; margin: 12px 0 0; color: #ff8f9b; font-size: 12px; text-align: center; }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        max-width: 1180px;
+        margin: 0 auto 28px;
+      }
+      .brand { display: flex; align-items: center; gap: 12px; }
+      .brand-mark {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        color: #071017;
+        background: var(--accent);
+        border-radius: 12px;
+        font-weight: 900;
+        box-shadow: 0 0 28px rgba(82, 183, 220, 0.25);
+      }
+      h1 { margin: 0; font-size: 19px; letter-spacing: -0.02em; }
+      .subtitle { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+      .status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+      .status-dot { width: 8px; height: 8px; background: #5dde91; border-radius: 50%; box-shadow: 0 0 12px #5dde91; }
+
+      .content { max-width: 1180px; margin: auto; }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 14px;
+      }
+      .section-title { margin: 0; font-size: 15px; font-weight: 700; }
+      .group-title { margin: 0 0 12px 2px; color: var(--accent); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+      .count { margin-left: 7px; color: var(--muted); font-size: 12px; font-weight: 500; }
+      .search {
+        width: min(250px, 48vw);
+        padding: 10px 13px;
+        color: var(--text);
+        background: rgba(21, 28, 37, 0.9);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        outline: none;
+      }
+      .search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+      .grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        padding: 16px;
+        background: rgba(21, 28, 37, 0.86);
+        border: 1px solid rgba(81, 102, 119, 0.35);
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+      }
+      .port-group {
+        padding: 16px;
+        background: rgba(21, 28, 37, 0.86);
+        border: 1px solid rgba(81, 102, 119, 0.35);
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+      }
+      .port-group > .grid {
+        padding: 0;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .port {
+        display: flex;
+        align-items: center;
+        width: fit-content;
+        min-height: 48px;
+        padding: 10px 12px;
+        color: #dce5eb;
+        text-align: left;
+        background: linear-gradient(135deg, #263542, #202c37);
+        border: 1px solid #354652;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+      }
+      .port:hover, .port.active {
+        transform: translateY(-2px);
+        background: linear-gradient(135deg, #315366, #263d4c);
+        border-color: var(--accent);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, .22);
+      }
+      .port-code { overflow: hidden; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+      .port-number { margin-left: auto; padding-left: 8px; color: #7e9aaa; font-size: 10px; }
+      .empty { flex: 1 1 100%; padding: 34px 16px; color: var(--muted); text-align: center; }
+      .child-section { margin-top: 16px; }
+      .child-title { margin: 0 0 10px 2px; color: var(--muted); font-size: 13px; font-weight: 600; }
+      .child-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .child-grid .port {
+        width: 100%;
+        min-height: 38px;
+        padding: 7px 10px;
+        border-radius: 5px;
+        font-size: 11px;
+        text-transform: uppercase;
+      }
+      .child-grid .port::before {
+        content: "";
+        flex: 0 0 3px;
+        width: 3px;
+        height: 17px;
+        margin-right: 8px;
+        background: var(--accent);
+        border-radius: 2px;
+        box-shadow: 0 0 7px rgba(82, 183, 220, 0.55);
+      }
+      .child-grid .port.active {
+        background: linear-gradient(135deg, #315c70, #244252);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(82, 183, 220, 0.14), 0 9px 22px rgba(0, 0, 0, .28);
+        transform: translateY(-2px) scale(1.015);
+      }
+      .port-details {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(112, 145, 161, 0.22);
+      }
+      .port-details.is-visible { animation: detailsIn .32s ease both; }
+      .details-heading {
+        display: flex;
+        grid-column: 1 / -1;
+        align-items: center;
+        gap: 8px;
+        color: #e9f5f8;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+      }
+      .details-line { width: 3px; height: 16px; background: var(--accent); border-radius: 2px; box-shadow: 0 0 8px rgba(82, 183, 220, .6); }
+      .detail-card {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 58px;
+        padding: 10px;
+        background: linear-gradient(145deg, rgba(37, 57, 68, 0.9), rgba(25, 38, 48, 0.9));
+        border: 1px solid rgba(82, 183, 220, 0.2);
+        border-radius: 9px;
+      }
+      .detail-icon {
+        display: grid;
+        flex: 0 0 28px;
+        width: 28px;
+        height: 28px;
+        place-items: center;
+        color: var(--accent);
+        background: rgba(82, 183, 220, 0.12);
+        border-radius: 8px;
+        font-size: 13px;
+      }
+      .detail-icon svg { width: 18px; height: 18px; fill: currentColor; }
+      .detail-icon.icon-glyph { font-size: 19px; line-height: 1; }
+      .detail-card:first-child .detail-icon {
+        width: auto;
+        min-width: 28px;
+        min-height: 32px;
+        padding: 0 4px;
+        gap: 3px;
+      }
+      .detail-card:first-child .flag-box {
+        min-width: 48px;
+        padding: 5px 6px;
+        background: linear-gradient(145deg, rgba(82, 183, 220, .2), rgba(11, 22, 30, .65));
+        border: 1px solid rgba(82, 183, 220, .38);
+        border-radius: 9px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 4px 12px rgba(0,0,0,.24);
+      }
+      .flag-icon {
+        display: inline-block;
+        width: 30px;
+        height: 20px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,.28);
+        border-radius: 2px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.35);
+        vertical-align: middle;
+      }
+      .flag-vn { position: relative; background: #da251d; }
+      .flag-vn::after { content: "★"; position: absolute; inset: 0; color: #ffdf00; font-size: 12px; line-height: 15px; text-align: center; }
+      .flag-kh { background: linear-gradient(#1b3d8c 0 25%, #d51f2b 25% 75%, #1b3d8c 75%); }
+      .flag-sg { background: linear-gradient(#ed2939 0 50%, #fff 50%); }
+      .flag-ae { background: linear-gradient(#159447 0 33%, #fff 33% 66%, #111 66%); }
+      .flag-neutral { background: linear-gradient(135deg, #5a6f7d, #243744); }
+      .flag-eu { position: relative; background: #0647a5; }
+      .flag-eu::after { content: "✦  ✦  ✦"; position: absolute; inset: 0; color: #ffd700; font-size: 7px; line-height: 18px; letter-spacing: 1px; text-align: center; }
+      .detail-label { color: #dce5eb; font-size: 14px; font-weight: 700; }
+      .detail-value { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
+      @keyframes detailsIn {
+        from { opacity: 0; transform: translateY(-8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      [hidden] { display: none !important; }
+      .modal-backdrop {
+        position: fixed;
+        z-index: 20;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 18px;
+        background: radial-gradient(circle at 50% 42%, rgba(35, 83, 106, .22), rgba(3, 8, 13, .86) 62%);
+        backdrop-filter: blur(7px);
+      }
+      .modal-backdrop.is-open { animation: backdropIn .22s ease both; }
+      .info-modal {
+        position: relative;
+        width: min(620px, 100%);
+        padding: 28px;
+        background: linear-gradient(145deg, #1c2b37 0%, #14222d 48%, #101b24 100%);
+        border: 1px solid rgba(82, 183, 220, 0.68);
+        border-radius: 22px;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, .62), 0 0 42px rgba(82, 183, 220, .16), inset 0 1px 0 rgba(255,255,255,.07);
+        animation: modalIn .28s cubic-bezier(.2, .8, .2, 1) both;
+      }
+      .modal-close {
+        position: absolute;
+        top: 12px;
+        right: 14px;
+        width: 30px;
+        height: 30px;
+        color: #b7c8d1;
+        background: rgba(255,255,255,.06);
+        border: 1px solid rgba(255,255,255,.1);
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 20px;
+        line-height: 1;
+      }
+      .modal-close:hover { color: white; background: rgba(82, 183, 220, .28); transform: rotate(90deg); }
+      .modal-kicker { margin: 0 0 7px; color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-align: center; text-transform: uppercase; }
+      .modal-title { margin: 0 0 24px; color: #f2f8fa; font-size: 32px; font-weight: 850; letter-spacing: .02em; text-align: center; text-transform: uppercase; text-shadow: 0 2px 18px rgba(145, 221, 246, .18); }
+      .modal-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+      .modal-grid .detail-card {
+        min-height: 78px;
+        padding: 14px 16px;
+        background: linear-gradient(110deg, rgba(10, 23, 33, .78), rgba(15, 29, 40, .54));
+        border: 1px solid rgba(67, 133, 161, .38);
+        border-radius: 10px;
+        transition: transform .18s ease, border-color .18s ease, background .18s ease;
+      }
+      .modal-grid .detail-card:hover { transform: translateX(3px); border-color: rgba(82, 183, 220, .72); background: linear-gradient(110deg, rgba(18, 42, 56, .86), rgba(15, 31, 42, .68)); }
+      .modal-grid .detail-icon { width: 40px; height: 40px; min-width: 40px; background: linear-gradient(145deg, rgba(82,183,220,.2), rgba(82,183,220,.06)); border: 1px solid rgba(82,183,220,.22); border-radius: 10px; }
+      .modal-grid .detail-card:first-child .flag-box { width: auto; min-width: 58px; }
+      .modal-grid .detail-label { font-size: 15px; letter-spacing: .01em; }
+      .modal-grid .detail-value { margin-top: 5px; font-size: 13px; }
+      .safety-meter { width: 100%; height: 7px; margin-top: 8px; overflow: hidden; background: rgba(255,255,255,.1); border-radius: 99px; }
+      .meter-fill { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #39a9d0, #6de6a1); border-radius: inherit; box-shadow: 0 0 10px rgba(109,230,161,.45); animation: meterFill 1.15s ease-out .12s forwards; }
+      @keyframes meterFill { from { width: 0; } to { width: var(--target); } }
+      @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes modalIn { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      .hint { margin: 16px 2px 0; color: var(--muted); font-size: 12px; }
+      .below-grid { margin-top: 12px; }
+      .toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        padding: 12px 15px;
+        color: #e8f8fd;
+        background: #1b3440;
+        border: 1px solid #3b8198;
+        border-radius: 10px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(8px);
+        transition: .2s ease;
+      }
+      .toast.show { opacity: 1; transform: translateY(0); }
+      @media (max-width: 700px) {
+        .app { padding: 18px 12px 30px; }
+        .topbar { margin-bottom: 22px; }
+        .status { display: none; }
+        .toolbar { align-items: flex-start; flex-direction: column; }
+        .search { width: 100%; }
+        .grid { padding: 10px; gap: 7px; }
+        .port { min-height: 44px; padding: 9px 10px; }
+        .child-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .port-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .info-modal { padding: 22px 16px 16px; }
+        .modal-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="login-screen" id="loginScreen">
+      <form class="login-card" id="loginForm">
+        <div class="login-logo">C</div>
+        <h1 class="login-title">Đăng nhập hệ thống</h1>
+        <p class="login-subtitle">Vui lòng đăng nhập để xem trang</p>
+        <label class="login-field" for="username">Tài khoản</label>
+        <input class="login-input" id="username" name="username" autocomplete="username" required />
+        <label class="login-field" for="password">Mật khẩu</label>
+        <input class="login-input" id="password" name="password" type="password" autocomplete="current-password" required />
+        <button class="login-button" type="submit">Đăng nhập</button>
+        <p class="login-error" id="loginError" role="alert"></p>
+      </form>
+    </section>
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">N</div>
+          <div>
+            <h1>NOHU</h1>
+            <p class="subtitle">Trang chính · Chọn sảnh để tiếp tục</p>
+          </div>
+        </div>
+        <div class="status"><span class="status-dot"></span>Đang hoạt động</div>
+      </header>
+
+      <section class="content">
+        <div class="toolbar">
+          <h2 class="section-title">Trang chính <span class="count" id="count"></span></h2>
+          <input class="search" id="search" type="search" placeholder="Tìm tên cổng..." aria-label="Tìm tên cổng" />
+        </div>
+        <section class="port-group below-group">
+          <div class="grid" id="internationalGrid">
+            <button class="port" type="button" data-port="TRANG QUỐC TẾ"><span class="port-code">TRANG QUỐC TẾ</span></button>
+          </div>
+          <section class="child-section" id="internationalSection" hidden>
+            <h3 class="child-title">Các cổng thuộc TRANG QUỐC TẾ</h3>
+            <div class="child-grid" id="internationalChildGrid"></div>
+          </section>
+        </section>
+        <section class="port-group below-group">
+          <div class="grid below-grid" id="sanCamGrid">
+            <button class="port" type="button" data-port="SÀN CAM"><span class="port-code">SÀN CAM</span></button>
+          </div>
+          <section class="child-section" id="sanCamSection" hidden>
+            <h3 class="child-title">Các cổng thuộc SÀN CAM</h3>
+            <div class="child-grid" id="sanCamChildGrid"></div>
+          </section>
+        </section><section class="port-group">
+          <div class="grid" id="portGrid"></div>
+          <section class="child-section" id="childSection" hidden>
+            <h3 class="child-title">Các trang nhỏ thuộc NOHU</h3>
+            <div class="child-grid" id="childGrid"></div>
+          </section>
+        </section>
+        <section class="port-group below-group">
+          <div class="grid" id="okvipGrid">
+            <button class="port" type="button" data-port="OKVIP"><span class="port-code">OKVIP</span></button>
+          </div>
+          <section class="child-section" id="okvipSection" hidden>
+            <h3 class="child-title">Các trang nhỏ thuộc OKVIP</h3>
+            <div class="child-grid" id="okvipChildGrid"></div>
+          </section>
+        </section>
+        <section class="port-group below-group">
+          <div class="grid" id="vip22Grid">
+            <button class="port" type="button" data-port="22VIP"><span class="port-code">22VIP</span></button>
+          </div>
+          <section class="child-section" id="vip22Section" hidden>
+            <h3 class="child-title">Các trang nhỏ thuộc 22VIP</h3>
+            <div class="child-grid" id="vip22ChildGrid"></div>
+          </section>
+        </section>
+        <section class="port-group below-group">
+          <div class="grid" id="ao88Grid">
+            <button class="port" type="button" data-port="AO88"><span class="port-code">AO88</span></button>
+          </div>
+          <section class="child-section" id="ao88Section" hidden>
+            <h3 class="child-title">Các trang nhỏ thuộc AO88 · Châu Phi</h3>
+            <div class="child-grid" id="ao88ChildGrid"></div>
+          </section>
+        </section>
+        <section class="port-group below-group">
+          <div class="grid" id="abcvipGrid">
+            <button class="port" type="button" data-port="ABCVIP"><span class="port-code">ABCVIP</span></button>
+          </div>
+          <section class="child-section" id="abcvipSection" hidden>
+            <h3 class="child-title">Các trang nhỏ thuộc ABCVIP · Châu Á</h3>
+            <div class="child-grid" id="abcvipChildGrid"></div>
+          </section>
+        </section>
+        <section class="port-group below-group">
+          <div class="grid" id="ffokGrid">
+            <button class="port" type="button" data-port="FFOK"><span class="port-code">FFOK</span></button>
+          </div>
+          <section class="child-section" id="ffokSection" hidden>
+            <h3 class="child-title">Các trang nhỏ thuộc FFOK · Campuchia</h3>
+            <div class="child-grid" id="ffokChildGrid"></div>
+          </section>
+        </section>
+        <section class="port-group below-group">
+          <div class="grid" id="bl555Grid">
+            <button class="port" type="button" data-port="BL555"><span class="port-code">BL555</span></button>
+          </div>
+          <section class="child-section" id="bl555Section" hidden>
+            <h3 class="child-title">Các trang nhỏ thuộc BL555 · Campuchia</h3>
+            <div class="child-grid" id="bl555ChildGrid"></div>
+          </section>
+        </section>
+        <section class="port-group below-group">
+          <div class="grid below-grid" id="secondaryGrid">
+            <button class="port" type="button" data-port="KJC"><span class="port-code">KJC</span></button>
+          </div>
+          <section class="child-section" id="kjcSection" hidden>
+            <h3 class="child-title">Các cổng thuộc KJC</h3>
+            <div class="child-grid" id="kjcGrid"></div>
+          </section>
+        </section>
+        <section class="port-group below-group">
+          <div class="grid below-grid" id="san3dGrid">
+            <button class="port" type="button" data-port="SÀN 3D"><span class="port-code">SÀN 3D</span></button>
+          </div>
+          <section class="child-section" id="san3dSection" hidden>
+            <h3 class="child-title">Các cổng thuộc SÀN 3D</h3>
+            <div class="child-grid" id="san3dChildGrid"></div>
+          </section>
+        </section>
+      </section>
+    </main>
+    <div class="modal-backdrop" id="modalBackdrop" hidden>
+      <section class="info-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" id="modalClose" type="button" aria-label="Đóng">×</button>
+        <p class="modal-kicker">Thông tin cổng</p>
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <div class="modal-grid" id="modalGrid"></div>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      const loginScreen = document.querySelector('#loginScreen');
+      const loginForm = document.querySelector('#loginForm');
+      const loginError = document.querySelector('#loginError');
+      const app = document.querySelector('.app');
+
+      loginForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const formData = new FormData(loginForm);
+        const username = formData.get('username');
+        const password = formData.get('password');
+        if (username === 'kinghd' && password === 'deptraivcl') {
+          loginScreen.hidden = true;
+          app.classList.add('is-authenticated');
+          return;
+        }
+        loginError.textContent = 'Tài khoản hoặc mật khẩu không đúng.';
+      });
+
+      // NOHU và OKVIP là hai nhóm chính tách biệt.
+      const ports = ['NOHU'];
+
+      const grid = document.querySelector('#portGrid');
+      const internationalGrid = document.querySelector('#internationalGrid');
+      const internationalSection = document.querySelector('#internationalSection');
+      const internationalChildGrid = document.querySelector('#internationalChildGrid');
+      const search = document.querySelector('#search');
+      const count = document.querySelector('#count');
+      const toast = document.querySelector('#toast');
+      const modalBackdrop = document.querySelector('#modalBackdrop');
+      const modalClose = document.querySelector('#modalClose');
+      const modalTitle = document.querySelector('#modalTitle');
+      const modalGrid = document.querySelector('#modalGrid');
+      const childSection = document.querySelector('#childSection');
+      const childGrid = document.querySelector('#childGrid');
+      const okvipGrid = document.querySelector('#okvipGrid');
+      const okvipSection = document.querySelector('#okvipSection');
+      const okvipChildGrid = document.querySelector('#okvipChildGrid');
+      const vip22Grid = document.querySelector('#vip22Grid');
+      const vip22Section = document.querySelector('#vip22Section');
+      const vip22ChildGrid = document.querySelector('#vip22ChildGrid');
+      const ao88Grid = document.querySelector('#ao88Grid');
+      const ao88Section = document.querySelector('#ao88Section');
+      const ao88ChildGrid = document.querySelector('#ao88ChildGrid');
+      const abcvipGrid = document.querySelector('#abcvipGrid');
+      const abcvipSection = document.querySelector('#abcvipSection');
+      const abcvipChildGrid = document.querySelector('#abcvipChildGrid');
+      const ffokGrid = document.querySelector('#ffokGrid');
+      const ffokSection = document.querySelector('#ffokSection');
+      const ffokChildGrid = document.querySelector('#ffokChildGrid');
+      const bl555Grid = document.querySelector('#bl555Grid');
+      const bl555Section = document.querySelector('#bl555Section');
+      const bl555ChildGrid = document.querySelector('#bl555ChildGrid');
+      const secondaryGrid = document.querySelector('#secondaryGrid');
+      const childPorts = ['MMOO', 'GO99', 'NOHU', 'EX88', '789P', 'TT88', 'UY88', 'VAN88'];
+      const okvipPorts = ['shbet', 'new88', 'hi88', 'f168', 'ok9', '78win', 'c168', 'fly88', 'sc88', 'on68', '789bet', 'jun88', 'qq88'];
+      const vip22Ports = ['888NEW', 'TV88', '888P', '888NOW', '28BET', '888VI', 'WIN678', '888J CAM'];
+      const ao88Ports = ['88ibet', 'Fv88', 'Tg88', 'Ea88', 'Lx88', '88vbet', 'Dn88', 'Rwin', 'Ao88', 'Jw88', 'Qs88', 'Lv88'];
+      const abcvipPorts = ['ABC8', 'XX8', '88CLB', 'AD88', 'U888', '8KBET'];
+      const ffokPorts = ['HELLO88', 'King88', 'Hubet', '89bet', 'Okvnd', 'Ok365', '32win', '95vn'];
+      const bl555Ports = ['Vf555', 'Bl555', 'Kk55'];
+      const kjcSection = document.querySelector('#kjcSection');
+      const kjcGrid = document.querySelector('#kjcGrid');
+      const san3dGrid = document.querySelector('#san3dGrid');
+      const san3dSection = document.querySelector('#san3dSection');
+      const san3dChildGrid = document.querySelector('#san3dChildGrid');
+      const sanCamGrid = document.querySelector('#sanCamGrid');
+      const sanCamSection = document.querySelector('#sanCamSection');
+      const sanCamChildGrid = document.querySelector('#sanCamChildGrid');
+      const kjcPorts = ['llwin', 'xx88', 'gg88', 'mm88', 'rr88'];
+      const san3dPorts = ['sunwin', 'hitclub', 'b52', 'rickvip', 'go88', 'iwin'];
+      const sanCamPorts = ['79king', 'gk88', 'tr88', 'tk88', 'bj66', 'xoso66', '68gamebai', 'v79', 'PG55', 'PG88', 'PG99', 'PG66'];
+      const internationalPorts = ['b33', 'e39'];
+      const headquarters = {
+        mmoo: 'Campuchia', go99: 'Campuchia', nohu: 'Việt Nam', ex88: 'Campuchia', ao88: 'Châu Phi', abcvip: 'Châu Á', ffok: 'Campuchia', bl555: 'Campuchia',
+        '789p': 'Việt Nam', tt88: 'Campuchia', uy88: 'Việt Nam', van88: 'Campuchia',
+        shbet: 'Phnom Penh, Campuchia', new88: 'Siem Reap, Campuchia', hi88: 'Sihanoukville, Campuchia',
+        f168: 'Kampot, Campuchia', ok9: 'Đà Nẵng, Việt Nam', '78win': 'TP. Hồ Chí Minh, Việt Nam',
+        c168: 'Hà Nội, Việt Nam', fly88: 'Nha Trang, Việt Nam', sc88: 'Phnom Penh, Campuchia',
+        on68: 'Cần Thơ, Việt Nam', '789bet': 'Vũng Tàu, Việt Nam', jun88: 'Battambang, Campuchia',
+        qq88: 'Huế, Việt Nam', llwin: 'Đà Lạt, Việt Nam', xx88: 'Hải Phòng, Việt Nam',
+        gg88: 'Siem Reap, Campuchia', mm88: 'Bình Dương, Việt Nam', rr88: 'Phnom Penh, Campuchia',
+        sunwin: 'Quy Nhơn, Việt Nam', hitclub: 'Phnom Penh, Campuchia', b52: 'Hạ Long, Việt Nam',
+        rickvip: 'Cần Thơ, Việt Nam', go88: 'Đà Nẵng, Việt Nam', iwin: 'Hà Nội, Việt Nam',
+        '79king': 'Phnom Penh, Campuchia', gk88: 'Nha Trang, Việt Nam', tr88: 'Kampot, Campuchia',
+        tk88: 'TP. Hồ Chí Minh, Việt Nam', bj66: 'Battambang, Campuchia', xoso66: 'Huế, Việt Nam',
+        '68gamebai': 'Đà Lạt, Việt Nam', b33: 'Châu Âu', e39: 'Singapore',
+        v79: 'Phnom Penh, Campuchia'
+      };
+      const securityOptions = ['Thấp', 'Kém', 'Bình thường'];
+      const safetyValues = {};
+      const childGroups = [
+        { section: childSection, grid: childGrid, parent: grid, parentPort: 'NOHU', ports: childPorts },
+        { section: kjcSection, grid: kjcGrid, parent: secondaryGrid, parentPort: 'KJC', ports: kjcPorts },
+        { section: san3dSection, grid: san3dChildGrid, parent: san3dGrid, parentPort: 'SÃ€N 3D', ports: san3dPorts },
+        { section: sanCamSection, grid: sanCamChildGrid, parent: sanCamGrid, parentPort: 'SÃ€N CAM', ports: sanCamPorts }
+      ];
+      let toastTimer;
+
+      function render(filter = '') {
+        const query = filter.trim().toLowerCase();
+        const visible = ports.filter((port) => port.toLowerCase().includes(query));
+        count.textContent = `${visible.length} mục`;
+        grid.innerHTML = visible.length
+          ? visible.map((port) => `<button class="port" type="button" data-port="${port}"><span class="port-code">${port}</span></button>`).join('')
+          : `<div class="empty">${query ? 'Không tìm thấy cổng phù hợp.' : 'Chưa có cổng nào. Hãy gửi danh sách tên để thêm vào.'}</div>`;
+      }
+
+      function nextSafetyPercent(portKey) {
+        const isPremium = ['e39'].includes(portKey);
+        if (isPremium) return 100;
+        const min = isPremium ? 80 : 10;
+        const max = isPremium ? 100 : 30;
+        if (safetyValues[portKey] === undefined) {
+          safetyValues[portKey] = Math.floor(Math.random() * (max - min + 1)) + min;
+        } else {
+          const change = (Math.floor(Math.random() * 2) + 1) * (Math.random() < 0.5 ? -1 : 1);
+          safetyValues[portKey] = Math.min(max, Math.max(min, safetyValues[portKey] + change));
+        }
+        return safetyValues[portKey];
+      }
+
+      function showPortDetails(port, section) {
+        const portKey = port.dataset.port.toLowerCase();
+        const location = headquarters[portKey] || 'Campuchia';
+        const agencyLevel = ['b33', 'e39'].includes(portKey) ? 'Cấp 0' : 'Cấp 1';
+        const securityLevel = ['b33', 'e39'].includes(portKey)
+          ? 'Cao'
+          : securityOptions[Math.floor(Math.random() * securityOptions.length)];
+        const safetyPercent = nextSafetyPercent(portKey);
+        const country = location === 'Châu Âu'
+          ? 'Châu Âu'
+          : location === 'Châu Phi'
+            ? 'Châu Phi'
+          : location === 'Châu Á'
+            ? 'Châu Á'
+          : location === 'E39'
+            ? 'E39'
+          : location === 'Singapore'
+            ? 'Singapore'
+            : location === 'Dubai'
+              ? 'UAE'
+              : location.includes('Việt Nam')
+                ? 'Việt Nam'
+                : 'Campuchia';
+        const flagMarkup = location === 'Châu Âu'
+          ? '<span class="flag-icon flag-eu" aria-label="Châu Âu"></span>'
+          : location === 'Châu Phi'
+            ? '<span class="flag-icon flag-neutral" aria-label="Châu Phi"></span>'
+          : location === 'Châu Á'
+            ? '<span class="flag-icon flag-neutral" aria-label="Châu Á"></span>'
+          : location === 'E39'
+          ? '<span class="flag-icon flag-neutral" aria-label="E39"></span>'
+          : location === 'Singapore'
+            ? '<span class="flag-icon flag-sg" aria-label="Singapore"></span>'
+            : location === 'Dubai'
+              ? '<span class="flag-icon flag-ae" aria-label="UAE"></span>'
+              : location.includes('Việt Nam')
+                ? '<span class="flag-icon flag-vn" aria-label="Việt Nam"></span>'
+                : '<span class="flag-icon flag-kh" aria-label="Campuchia"></span>';
+        modalTitle.textContent = port.dataset.port;
+        modalGrid.innerHTML = `
+          <div class="detail-card"><span class="detail-icon flag-box">${flagMarkup}</span><div><span class="detail-label">Trụ sở</span><span class="detail-value">${country}</span></div></div>
+          <div class="detail-card"><span class="detail-icon icon-glyph" aria-hidden="true">👥</span><div><span class="detail-label">Đại lý</span><span class="detail-value">${agencyLevel}</span></div></div>
+          <div class="detail-card"><span class="detail-icon icon-glyph" aria-hidden="true">🔒</span><div><span class="detail-label">Bảo mật</span><span class="detail-value">${securityLevel}</span></div></div>
+          <div class="detail-card"><span class="detail-icon icon-glyph" aria-hidden="true">📊</span><div><span class="detail-label">Phần trăm an toàn</span><span class="detail-value">${safetyPercent}%</span><div class="safety-meter"><span class="meter-fill" style="--target: ${safetyPercent}%"></span></div></div></div>`;
+        modalBackdrop.hidden = false;
+        modalBackdrop.classList.remove('is-open');
+        requestAnimationFrame(() => modalBackdrop.classList.add('is-open'));
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('is-open');
+        modalBackdrop.hidden = true;
+      }
+
+      modalClose.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (event) => {
+        if (event.target === modalBackdrop) closeModal();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !modalBackdrop.hidden) closeModal();
+      });
+
+      function showSearchMessage(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+
+      function renderSearchResult(query) {
+        const normalized = query.trim().toLowerCase();
+        if (!normalized) {
+          closeModal();
+          render();
+          return;
+        }
+
+        const internationalPort = internationalPorts.find((port) => port === normalized);
+        if (internationalPort) {
+          render();
+          document.querySelectorAll('.port.active').forEach((item) => item.classList.remove('active'));
+          internationalSection.hidden = false;
+          internationalGrid.querySelector('.port').classList.add('active');
+          internationalChildGrid.innerHTML = internationalPorts.map((port) => `<button class="port" type="button" data-port="${port}"><span class="port-code">${port}</span></button>`).join('');
+          const result = [...internationalChildGrid.querySelectorAll('.port')].find((item) => item.dataset.port.toLowerCase() === normalized);
+          result.classList.add('active');
+          showPortDetails(result, internationalSection);
+          return;
+        }
+
+        const okvipPort = okvipPorts.find((port) => port.toLowerCase() === normalized);
+        if (normalized === 'okvip' || okvipPort) {
+          render();
+          childSection.hidden = true;
+          vip22Section.hidden = true;
+          okvipSection.hidden = false;
+          okvipGrid.querySelector('.port').classList.add('active');
+          okvipChildGrid.innerHTML = okvipPorts.map((port) => `<button class="port" type="button" data-port="${port}"><span class="port-code">${port}</span></button>`).join('');
+          if (okvipPort) {
+            const result = [...okvipChildGrid.querySelectorAll('.port')].find((item) => item.dataset.port.toLowerCase() === normalized);
+            result.classList.add('active');
+            showPortDetails(result, okvipSection);
+          } else {
+            closeModal();
+          }
+          return;
+        }
+
+        const vip22Port = vip22Ports.find((port) => port.toLowerCase() === normalized);
+        if (normalized === '22vip' || vip22Port) {
+          render();
+          childSection.hidden = true;
+          okvipSection.hidden = true;
+          vip22Section.hidden = false;
+          vip22Grid.querySelector('.port').classList.add('active');
+          vip22ChildGrid.innerHTML = vip22Ports.map((port) => `<button class="port" type="button" data-port="${port}"><span class="port-code">${port}</span></button>`).join('');
+          if (vip22Port) {
+            const result = [...vip22ChildGrid.querySelectorAll('.port')].find((item) => item.dataset.port.toLowerCase() === normalized);
+            result.classList.add('active');
+            showPortDetails(result, vip22Section);
+          } else {
+            closeModal();
+          }
+          return;
+        }
+
+        const ao88Port = ao88Ports.find((port) => port.toLowerCase() === normalized);
+        if (normalized === 'ao88' || ao88Port) {
+          render();
+          childSection.hidden = true;
+          okvipSection.hidden = true;
+          vip22Section.hidden = true;
+          ao88Section.hidden = false;
+          ao88Grid.querySelector('.port').classList.add('active');
+          ao88ChildGrid.innerHTML = ao88Ports.map((port) => `<button class="port" type="button" data-port="${port}"><span class="port-code">${port}</span></button>`).join('');
+          if (ao88Port) {
+            const result = [...ao88ChildGrid.querySelectorAll('.port')].find((item) => item.dataset.port.toLowerCase() === normalized);
+            result.classList.add('active');
+            showPortDetails(result, ao88Section);
+          } else {
+            closeModal();
+          }
+          return;
+        }
+
+        const abcvipPort = abcvipPorts.find((port) => port.toLowerCase() === normalized);
+        if (normalized === 'abcvip' || abcvipPort) {
+          render();
+          childSection.hidden = true;
+          okvipSection.hidden = true;
+          vip22Section.hidden = true;
+          ao88Section.hidden = true;
+          abcvipSection.hidden = false;
+          abcvipGrid.querySelector('.port').classList.add('active');
+          abcvipChildGrid.innerHTML = abcvipPorts.map((port) => `<button class="port" type="button" data-port="${port}"><span class="port-code">${port}</span></button>`).join('');
+          if (abcvipPort) {
+            const result = [...abcvipChildGrid.querySelectorAll('.port')].find((item) => item.dataset.port.toLowerCase() === normalized);
+            result.classList.add('active');
+            showPortDetails(result, abcvipSection);
+          } else {
+            closeModal();
+          }
+          return;
+        }
+
+        const ffokPort = ffokPorts.find((port) => port.toLowerCase() === normalized);
+        if (normalized === 'ffok' || ffokPort) {
+          render();
+          childSection.hidden = true;
+          okvipSection.hidden = true;
+          vip22Section.hidden = true;
+          ao88Section.hidden = true;
+          abcvipSection.hidden = true;
+          ffokSection.hidden = false;
+          ffokGrid.querySelector('.port').classList.add('active');
+          ffokChildGrid.innerHTML = ffokPorts.map((port) => `<button class="port" type="button" data-port="${port}"><span class="port-code">${port}</span></button>`).join('');
+          if (ffokPort) {
+            const result = [...ffokChildGrid.querySelectorAll('.port')].find((item) => item.dataset.port.toLowerCase() === normalized);
+            result.classList.add('active');
+            showPortDetails(result, ffokSection);
+          } else {
+            closeModal();
+          }
+          return;
+        }
+
+        const bl555Port = bl555Ports.find((port) => port.toLowerCase() === normalized);
+        if (normalized === 'bl555' || bl555Port) {
+          render();
+          childSection.hidden = true;
+          okvipSection.hidden = true;
+          vip22Section.hidden = true;
+          ao88Section.hidden = true;
+          abcvipSection.hidden = true;
+          ffokSection.hidden = true;
+          bl555Section.hidden = false;
+          bl555Grid.querySelector('.port').classList.add('active');
+          bl555ChildGrid.innerHTML = bl555Ports.map((port) => `<button class="port" type="button" data-port="${port}"><span class="port-code">${port}</span></button>`).join('');
+          if (bl555Port) {
+            const result = [...bl555ChildGrid.querySelectorAll('.port')].find((item) => item.dataset.port.toLowerCase() === normalized);
+            result.classList.add('active');
+            showPortDetails(result, bl555Section);
+          } else {
+            closeModal();
+          }
+          return;
+        }
+
+        const group = childGroups.find((item) => item.ports.some((port) => port.toLowerCase() === normalized));
+        if (group) {
+          render();
+          childGroups.forEach((item) => {
+            item.section.hidden = item !== group;
+            item.parent.querySelectorAll('.port').forEach((itemPort) => itemPort.classList.remove('active'));
+          });
+          group.section.hidden = false;
+          group.section.querySelector('.child-title').textContent = `Các trang nhỏ thuộc ${group.parentPort}`;
+          const parentButton = [...group.parent.querySelectorAll('.port')].find((item) => item.dataset.port === group.parentPort);
+          parentButton?.classList.add('active');
+          group.grid.innerHTML = group.ports.map((port) => `<button class="port" type="button" data-port="${port}"><span class="port-code">${port}</span></button>`).join('');
+          const result = [...group.grid.querySelectorAll('.port')].find((item) => item.dataset.port.toLowerCase() === normalized);
+          result.classList.add('active');
+          showPortDetails(result, group.section);
+          return;
+        }
+
+        const topLevel = ['TRANG QUỐC TẾ', 'NOHU', 'OKVIP', '22VIP', 'AO88', 'ABCVIP', 'FFOK', 'BL555', 'KJC', 'SÀN 3D', 'SÀN CAM'].some((port) => port.toLowerCase() === normalized);
+        if (topLevel) {
+          closeModal();
+          render();
+          return;
+        }
+
+        closeModal();
+        render();
+        showSearchMessage('Cổng hiện tại đã đóng');
+      }
+
+      search.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          renderSearchResult(event.target.value);
+        }
+      });
+      internationalGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        const isOpen = !internationalSection.hidden;
+        internationalSection.hidden = isOpen;
+        port.classList.toggle('active', !isOpen);
+        if (!isOpen) {
+          internationalChildGrid.innerHTML = internationalPorts.map((child) => `<button class="port" type="button" data-port="${child}"><span class="port-code">${child}</span></button>`).join('');
+        }
+      });
+      internationalChildGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        internationalChildGrid.querySelectorAll('.port.active').forEach((item) => item.classList.remove('active'));
+        port.classList.add('active');
+        showPortDetails(port, internationalSection);
+      });
+      grid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        const group = childGroups.find((item) => item.parent === grid && item.parentPort === port.dataset.port);
+        if (group) {
+          okvipSection.hidden = true;
+          okvipGrid.querySelector('.port').classList.remove('active');
+          vip22Section.hidden = true;
+          vip22Grid.querySelector('.port').classList.remove('active');
+          ao88Section.hidden = true;
+          ao88Grid.querySelector('.port').classList.remove('active');
+          abcvipSection.hidden = true;
+          abcvipGrid.querySelector('.port').classList.remove('active');
+          ffokSection.hidden = true;
+          ffokGrid.querySelector('.port').classList.remove('active');
+          bl555Section.hidden = true;
+          bl555Grid.querySelector('.port').classList.remove('active');
+          const isOpen = !group.section.hidden;
+          childGroups.filter((item) => item.parent === grid).forEach((item) => {
+            item.section.hidden = true;
+            item.parent.querySelectorAll('.port').forEach((itemPort) => itemPort.classList.remove('active'));
+          });
+          group.section.hidden = isOpen;
+          port.classList.toggle('active', !isOpen);
+          if (!isOpen) {
+            group.section.querySelector('.child-title').textContent = `Các trang nhỏ thuộc ${group.parentPort}`;
+            group.grid.innerHTML = group.ports.map((child) => `<button class="port" type="button" data-port="${child}"><span class="port-code">${child}</span></button>`).join('');
+          }
+          return;
+        }
+        document.querySelectorAll('.port.active').forEach((item) => item.classList.remove('active'));
+        port.classList.add('active');
+        toast.textContent = `Đã chọn cổng ${port.dataset.port}`;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      });
+      okvipGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        const isOpen = !okvipSection.hidden;
+        childSection.hidden = true;
+        vip22Section.hidden = true;
+        vip22Grid.querySelector('.port').classList.remove('active');
+        okvipSection.hidden = isOpen;
+        port.classList.toggle('active', !isOpen);
+        if (!isOpen) {
+          okvipChildGrid.innerHTML = okvipPorts.map((child) => `<button class="port" type="button" data-port="${child}"><span class="port-code">${child}</span></button>`).join('');
+        }
+      });
+      okvipChildGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        okvipChildGrid.querySelectorAll('.port.active').forEach((item) => item.classList.remove('active'));
+        port.classList.add('active');
+        showPortDetails(port, okvipSection);
+        toast.textContent = `Đã chọn cổng ${port.dataset.port}`;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      });
+      vip22Grid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        const isOpen = !vip22Section.hidden;
+        childSection.hidden = true;
+        okvipSection.hidden = true;
+        okvipGrid.querySelector('.port').classList.remove('active');
+        ao88Section.hidden = true;
+        ao88Grid.querySelector('.port').classList.remove('active');
+        abcvipSection.hidden = true;
+        abcvipGrid.querySelector('.port').classList.remove('active');
+        vip22Section.hidden = isOpen;
+        port.classList.toggle('active', !isOpen);
+        if (!isOpen) {
+          vip22ChildGrid.innerHTML = vip22Ports.map((child) => `<button class="port" type="button" data-port="${child}"><span class="port-code">${child}</span></button>`).join('');
+        }
+      });
+      vip22ChildGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        vip22ChildGrid.querySelectorAll('.port.active').forEach((item) => item.classList.remove('active'));
+        port.classList.add('active');
+        showPortDetails(port, vip22Section);
+        toast.textContent = `Đã chọn cổng ${port.dataset.port}`;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      });
+      ao88Grid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        const isOpen = !ao88Section.hidden;
+        childSection.hidden = true;
+        okvipSection.hidden = true;
+        vip22Section.hidden = true;
+        okvipGrid.querySelector('.port').classList.remove('active');
+        vip22Grid.querySelector('.port').classList.remove('active');
+        abcvipSection.hidden = true;
+        abcvipGrid.querySelector('.port').classList.remove('active');
+        ao88Section.hidden = isOpen;
+        port.classList.toggle('active', !isOpen);
+        if (!isOpen) {
+          ao88ChildGrid.innerHTML = ao88Ports.map((child) => `<button class="port" type="button" data-port="${child}"><span class="port-code">${child}</span></button>`).join('');
+        }
+      });
+      ao88ChildGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        ao88ChildGrid.querySelectorAll('.port.active').forEach((item) => item.classList.remove('active'));
+        port.classList.add('active');
+        showPortDetails(port, ao88Section);
+        toast.textContent = `Đã chọn cổng ${port.dataset.port}`;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      });
+      abcvipGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        const isOpen = !abcvipSection.hidden;
+        childSection.hidden = true;
+        okvipSection.hidden = true;
+        vip22Section.hidden = true;
+        ao88Section.hidden = true;
+        okvipGrid.querySelector('.port').classList.remove('active');
+        vip22Grid.querySelector('.port').classList.remove('active');
+        ao88Grid.querySelector('.port').classList.remove('active');
+        abcvipSection.hidden = isOpen;
+        port.classList.toggle('active', !isOpen);
+        if (!isOpen) {
+          abcvipChildGrid.innerHTML = abcvipPorts.map((child) => `<button class="port" type="button" data-port="${child}"><span class="port-code">${child}</span></button>`).join('');
+        }
+      });
+      abcvipChildGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        abcvipChildGrid.querySelectorAll('.port.active').forEach((item) => item.classList.remove('active'));
+        port.classList.add('active');
+        showPortDetails(port, abcvipSection);
+        toast.textContent = `Đã chọn cổng ${port.dataset.port}`;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      });
+      ffokGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        const isOpen = !ffokSection.hidden;
+        childSection.hidden = true;
+        okvipSection.hidden = true;
+        vip22Section.hidden = true;
+        ao88Section.hidden = true;
+        abcvipSection.hidden = true;
+        okvipGrid.querySelector('.port').classList.remove('active');
+        vip22Grid.querySelector('.port').classList.remove('active');
+        ao88Grid.querySelector('.port').classList.remove('active');
+        abcvipGrid.querySelector('.port').classList.remove('active');
+        ffokSection.hidden = isOpen;
+        port.classList.toggle('active', !isOpen);
+        if (!isOpen) {
+          ffokChildGrid.innerHTML = ffokPorts.map((child) => `<button class="port" type="button" data-port="${child}"><span class="port-code">${child}</span></button>`).join('');
+        }
+      });
+      ffokChildGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        ffokChildGrid.querySelectorAll('.port.active').forEach((item) => item.classList.remove('active'));
+        port.classList.add('active');
+        showPortDetails(port, ffokSection);
+        toast.textContent = `Đã chọn cổng ${port.dataset.port}`;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      });
+      bl555Grid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        const isOpen = !bl555Section.hidden;
+        childSection.hidden = true;
+        okvipSection.hidden = true;
+        vip22Section.hidden = true;
+        ao88Section.hidden = true;
+        abcvipSection.hidden = true;
+        ffokSection.hidden = true;
+        okvipGrid.querySelector('.port').classList.remove('active');
+        vip22Grid.querySelector('.port').classList.remove('active');
+        ao88Grid.querySelector('.port').classList.remove('active');
+        abcvipGrid.querySelector('.port').classList.remove('active');
+        ffokGrid.querySelector('.port').classList.remove('active');
+        bl555Section.hidden = isOpen;
+        port.classList.toggle('active', !isOpen);
+        if (!isOpen) {
+          bl555ChildGrid.innerHTML = bl555Ports.map((child) => `<button class="port" type="button" data-port="${child}"><span class="port-code">${child}</span></button>`).join('');
+        }
+      });
+      bl555ChildGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        bl555ChildGrid.querySelectorAll('.port.active').forEach((item) => item.classList.remove('active'));
+        port.classList.add('active');
+        showPortDetails(port, bl555Section);
+        toast.textContent = `Đã chọn cổng ${port.dataset.port}`;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      });
+      childGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        document.querySelectorAll('.child-grid .port.active').forEach((item) => item.classList.remove('active'));
+        port.classList.add('active');
+        showPortDetails(port, childSection);
+        toast.textContent = `Đã chọn cổng ${port.dataset.port}`;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      });
+      secondaryGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        const isOpen = !kjcSection.hidden;
+        kjcSection.hidden = isOpen;
+        port.classList.toggle('active', !isOpen);
+        if (!isOpen) {
+          kjcGrid.innerHTML = kjcPorts.map((child) => `<button class="port" type="button" data-port="${child}"><span class="port-code">${child}</span></button>`).join('');
+        }
+      });
+      kjcGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        document.querySelectorAll('#kjcGrid .port.active').forEach((item) => item.classList.remove('active'));
+        port.classList.add('active');
+        showPortDetails(port, kjcSection);
+        toast.textContent = `Đã chọn cổng ${port.dataset.port}`;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      });
+      san3dGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        const isOpen = !san3dSection.hidden;
+        san3dSection.hidden = isOpen;
+        port.classList.toggle('active', !isOpen);
+        if (!isOpen) {
+          san3dChildGrid.innerHTML = san3dPorts.map((child) => `<button class="port" type="button" data-port="${child}"><span class="port-code">${child}</span></button>`).join('');
+        }
+      });
+      san3dChildGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        document.querySelectorAll('#san3dChildGrid .port.active').forEach((item) => item.classList.remove('active'));
+        port.classList.add('active');
+        showPortDetails(port, san3dSection);
+        toast.textContent = `Đã chọn cổng ${port.dataset.port}`;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      });
+      sanCamGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        const isOpen = !sanCamSection.hidden;
+        sanCamSection.hidden = isOpen;
+        port.classList.toggle('active', !isOpen);
+        if (!isOpen) {
+          sanCamChildGrid.innerHTML = sanCamPorts.map((child) => `<button class="port" type="button" data-port="${child}"><span class="port-code">${child}</span></button>`).join('');
+        }
+      });
+      sanCamChildGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        document.querySelectorAll('#sanCamChildGrid .port.active').forEach((item) => item.classList.remove('active'));
+        port.classList.add('active');
+        showPortDetails(port, sanCamSection);
+        toast.textContent = `Đã chọn cổng ${port.dataset.port}`;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      });
+      render();
+    </script>
+  </body>
+</html>
+
+
+
+
+
