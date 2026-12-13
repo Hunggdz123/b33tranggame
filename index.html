@@ -616,6 +616,28 @@
         on68: 'Kampong Cham, Campuchia', '789bet': 'Poipet, Campuchia', jun88: 'Battambang, Campuchia',
         qq88: 'Kampong Thom, Campuchia'
       });
+      Object.assign(headquarters, {
+        mmoo: 'Hà Nội, Việt Nam', go99: 'Đà Nẵng, Việt Nam', nohu: 'Hồ Chí Minh, Việt Nam',
+        ex88: 'Hải Phòng, Việt Nam', '789p': 'Cần Thơ, Việt Nam', tt88: 'Nha Trang, Việt Nam',
+        uy88: 'Huế, Việt Nam', van88: 'Bình Dương, Việt Nam'
+      });
+      Object.assign(headquarters, {
+        '22vip': 'Phnom Penh, Campuchia', '888new': 'Siem Reap, Campuchia', tv88: 'Sihanoukville, Campuchia',
+        '888p': 'Kampot, Campuchia', '888now': 'Battambang, Campuchia', '28bet': 'Kep, Campuchia',
+        '888vi': 'Kampong Cham, Campuchia', win678: 'Poipet, Campuchia', '888j cam': 'Kampong Thom, Campuchia'
+      });
+      Object.assign(headquarters, {
+        ao88: 'Phnom Penh, Campuchia', '88ibet': 'Siem Reap, Campuchia', fv88: 'Sihanoukville, Campuchia',
+        tg88: 'Kampot, Campuchia', ea88: 'Battambang, Campuchia', lx88: 'Kep, Campuchia',
+        '88vbet': 'Kampong Cham, Campuchia', dn88: 'Poipet, Campuchia', rwin: 'Kampong Thom, Campuchia',
+        jw88: 'Pursat, Campuchia', qs88: 'Takeo, Campuchia', lv88: 'Kratie, Campuchia',
+        abcvip: 'Phnom Penh, Campuchia', abc8: 'Siem Reap, Campuchia', xx8: 'Sihanoukville, Campuchia',
+        '88clb': 'Kampot, Campuchia', ad88: 'Battambang, Campuchia', u888: 'Kep, Campuchia', '8kbet': 'Poipet, Campuchia',
+        kjc: 'Phnom Penh, Campuchia', llwin: 'Siem Reap, Campuchia', xx88: 'Sihanoukville, Campuchia',
+        gg88: 'Kampot, Campuchia', mm88: 'Battambang, Campuchia', rr88: 'Kep, Campuchia',
+        bl555: 'Hồ Chí Minh, Việt Nam', vf555: 'Đà Nẵng, Việt Nam',
+        kk55: 'Hải Phòng, Việt Nam'
+      });
       const securityOptions = ['Thấp', 'Kém', 'Bình thường'];
       const safetyValues = {};
       const childGroups = [
@@ -663,6 +685,7 @@
       }
 
       function nextSafetyPercent(portKey) {
+        if (portKey === 'b33') return 93;
         const isPremium = ['b33'].includes(portKey);
         if (isPremium) return 100;
         const min = isPremium ? 80 : 10;
