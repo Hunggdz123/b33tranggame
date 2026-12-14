@@ -586,7 +586,7 @@
       const bl555ChildGrid = document.querySelector('#bl555ChildGrid');
       const secondaryGrid = document.querySelector('#secondaryGrid');
       const childPorts = ['MMOO', 'GO99', 'NOHU', 'EX88', '789P', 'TT88', 'UY88', 'VAN88'];
-      const okvipPorts = ['shbet', 'new88', 'hi88', 'f168', 'ok9', '78win', 'c168', 'fly88', 'sc88', 'on68', '789bet', 'jun88', 'qq88'];
+      const okvipPorts = ['shbet', 'new88', 'hi88', 'f168', 'ok9', '78win', 'c168', 'fly88', 'sc88', 'on68', '789bet', 'jun88', 'qq88', 'MB66', 'OPEN88', 'CM88'];
       const vip22Ports = ['888NEW', 'TV88', '888P', '888NOW', '28BET', '888VI', 'WIN678', '888J CAM'];
       const ao88Ports = ['88ibet', 'Fv88', 'Tg88', 'Ea88', 'Lx88', '88vbet', 'Dn88', 'Rwin', 'Ao88', 'Jw88', 'Qs88', 'Lv88'];
       const abcvipPorts = ['ABC8', 'XX8', '88CLB', 'AD88', 'U888', '8KBET'];
@@ -658,7 +658,7 @@
         kjc: 'Phnom Penh, Campuchia', llwin: 'Siem Reap, Campuchia', xx88: 'Sihanoukville, Campuchia',
         gg88: 'Kampot, Campuchia', mm88: 'Battambang, Campuchia', rr88: 'Kep, Campuchia',
         bl555: 'Hồ Chí Minh, Việt Nam', vf555: 'Đà Nẵng, Việt Nam',
-        kk55: 'Hải Phòng, Việt Nam'
+        kk55: 'Hải Phòng, Việt Nam', ok365: 'Phnom Penh, Campuchia'
       });
       const securityOptions = ['Thấp', 'Kém', 'Bình thường'];
       const safetyValues = {};
@@ -736,12 +736,23 @@
       }
 
       const releaseTimes = {};
+      const fixedReleaseTimes = { llwin: '1 năm', xx88: '2 năm', gg88: '2 năm' };
+      const rangedReleaseTimes = [
+        { ports: san3dPorts, min: 3, max: 4 },
+        { ports: bl555Ports, min: 3, max: 4 },
+        { ports: ffokPorts, min: 2, max: 3 },
+        { ports: ['MB66', 'OPEN88', 'CM88'], min: 4, max: 5 }
+      ];
       function getReleaseTime(portKey) {
         if (portKey === 'b33') return '1 tháng';
         if (portKey === 'e39') return '2 tháng';
         if (portKey === 'v79') return '3 tháng';
+        if (fixedReleaseTimes[portKey]) return fixedReleaseTimes[portKey];
         if (releaseTimes[portKey] === undefined) {
-          releaseTimes[portKey] = Math.floor(Math.random() * 5) + 1;
+          const range = rangedReleaseTimes.find(({ ports }) => ports.some((port) => port.toLowerCase() === portKey));
+          releaseTimes[portKey] = range
+            ? Math.floor(Math.random() * (range.max - range.min + 1)) + range.min
+            : Math.floor(Math.random() * 5) + 1;
         }
         return `${releaseTimes[portKey]} năm`;
       }
