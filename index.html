@@ -415,7 +415,17 @@
             <h3 class="child-title">Các cổng thuộc SÀN CAM</h3>
             <div class="child-grid" id="sanCamChildGrid"></div>
           </section>
-        </section><section class="port-group">
+        </section>
+        <section class="port-group below-group">
+          <div class="grid below-grid" id="daiLyGrid">
+            <button class="port" type="button" data-port="SÀN ĐẠI LÍ"><span class="port-code">SÀN ĐẠI LÍ</span></button>
+          </div>
+          <section class="child-section" id="daiLySection" hidden>
+            <h3 class="child-title">Các cổng thuộc SÀN ĐẠI LÍ</h3>
+            <div class="child-grid" id="daiLyChildGrid"></div>
+          </section>
+        </section>
+        <section class="port-group">
           <div class="grid" id="portGrid"></div>
           <section class="child-section" id="childSection" hidden>
             <h3 class="child-title">Các trang nhỏ thuộc NOHU</h3>
@@ -492,15 +502,6 @@
           <section class="child-section" id="san3dSection" hidden>
             <h3 class="child-title">Các cổng thuộc SÀN 3D</h3>
             <div class="child-grid" id="san3dChildGrid"></div>
-          </section>
-        </section>
-        <section class="port-group below-group">
-          <div class="grid below-grid" id="daiLyGrid">
-            <button class="port" type="button" data-port="SÀN ĐẠI LÍ"><span class="port-code">SÀN ĐẠI LÍ</span></button>
-          </div>
-          <section class="child-section" id="daiLySection" hidden>
-            <h3 class="child-title">Các cổng thuộc SÀN ĐẠI LÍ</h3>
-            <div class="child-grid" id="daiLyChildGrid"></div>
           </section>
         </section>
       </section>
@@ -703,17 +704,46 @@
 
       function nextSafetyPercent(portKey) {
         if (portKey === 'b33') return 93;
+        const isAgencyPort = daiLyPorts.includes(portKey);
+        const min = isAgencyPort ? 30 : 10;
+        const max = isAgencyPort ? 45 : 30;
+        if (isAgencyPort) {
+          if (safetyValues[portKey] === undefined) {
+            safetyValues[portKey] = Math.floor(Math.random() * (max - min + 1)) + min;
+          } else {
+            const change = (Math.floor(Math.random() * 2) + 1) * (Math.random() < 0.5 ? -1 : 1);
+            safetyValues[portKey] = Math.min(max, Math.max(min, safetyValues[portKey] + change));
+          }
+          return safetyValues[portKey];
+        }
         const isPremium = ['b33'].includes(portKey);
         if (isPremium) return 100;
-        const min = isPremium ? 80 : 10;
-        const max = isPremium ? 100 : 30;
+        const regularMin = isPremium ? 80 : 10;
+        const regularMax = isPremium ? 100 : 30;
         if (safetyValues[portKey] === undefined) {
-          safetyValues[portKey] = Math.floor(Math.random() * (max - min + 1)) + min;
+          safetyValues[portKey] = Math.floor(Math.random() * (regularMax - regularMin + 1)) + regularMin;
         } else {
           const change = (Math.floor(Math.random() * 2) + 1) * (Math.random() < 0.5 ? -1 : 1);
-          safetyValues[portKey] = Math.min(max, Math.max(min, safetyValues[portKey] + change));
+          safetyValues[portKey] = Math.min(regularMax, Math.max(regularMin, safetyValues[portKey] + change));
         }
         return safetyValues[portKey];
+      }
+
+      const releaseTimes = {};
+      function getReleaseTime(portKey) {
+        if (portKey === 'b33') return '1 tháng';
+        if (portKey === 'e39') return '2 tháng';
+        if (portKey === 'v79') return '3 tháng';
+        if (releaseTimes[portKey] === undefined) {
+          releaseTimes[portKey] = Math.floor(Math.random() * 5) + 1;
+        }
+        return `${releaseTimes[portKey]} năm`;
+      }
+
+      function getPageStatus(portKey) {
+        if (portKey === 'b33') return 'HOẠT ĐỘNG TỐT';
+        if (portKey === 'e39' || portKey === 'v79') return 'HOẠT ĐỘNG THEO ĐẠI LÝ';
+        return 'ĐANG THU HỒI VỐN';
       }
 
       function showPortDetails(port, section) {
@@ -724,6 +754,12 @@
           ? 'Cao'
           : securityOptions[Math.floor(Math.random() * securityOptions.length)];
         const safetyPercent = nextSafetyPercent(portKey);
+        const pageStatus = getPageStatus(portKey);
+        const pageStatusIcon = pageStatus === 'HOẠT ĐỘNG TỐT' ? '✅' : '❌';
+        const isChildPort = allChildGroups.some((group) => group.ports.some((childPort) => childPort.toLowerCase() === portKey));
+        const releaseTimeMarkup = isChildPort
+          ? `<div class="detail-card"><span class="detail-icon icon-glyph" aria-hidden="true">🕒</span><div><span class="detail-label">THỜI GIAN TRANG RA</span><span class="detail-value">${getReleaseTime(portKey)}</span></div></div>`
+          : '';
         const country = location === 'Châu Âu'
           ? 'Châu Âu'
           : location === 'Châu Phi'
@@ -752,10 +788,12 @@
                 : '<span class="flag-icon flag-kh" aria-label="Campuchia"></span>';
         modalTitle.textContent = port.dataset.port;
         modalGrid.innerHTML = `
-          <div class="detail-card"><span class="detail-icon flag-box">${flagMarkup}</span><div><span class="detail-label">Trụ sở</span><span class="detail-value">${country}</span></div></div>
-          <div class="detail-card"><span class="detail-icon icon-glyph" aria-hidden="true">👥</span><div><span class="detail-label">Đại lý</span><span class="detail-value">${agencyLevel}</span></div></div>
-          <div class="detail-card"><span class="detail-icon icon-glyph" aria-hidden="true">🔒</span><div><span class="detail-label">Bảo mật</span><span class="detail-value">${securityLevel}</span></div></div>
-          <div class="detail-card"><span class="detail-icon icon-glyph" aria-hidden="true">📊</span><div><span class="detail-label">Phần trăm an toàn</span><span class="detail-value">${safetyPercent}%</span><div class="safety-meter"><span class="meter-fill" style="--target: ${safetyPercent}%"></span></div></div></div>`;
+          <div class="detail-card"><span class="detail-icon flag-box">${flagMarkup}</span><div><span class="detail-label">TRỤ SỞ</span><span class="detail-value">${country}</span></div></div>
+          <div class="detail-card"><span class="detail-icon icon-glyph" aria-hidden="true">👥</span><div><span class="detail-label">ĐẠI LÝ</span><span class="detail-value">${agencyLevel}</span></div></div>
+          <div class="detail-card"><span class="detail-icon icon-glyph" aria-hidden="true">🔒</span><div><span class="detail-label">BẢO MẬT</span><span class="detail-value">${securityLevel}</span></div></div>
+          <div class="detail-card"><span class="detail-icon icon-glyph" aria-hidden="true">${pageStatusIcon}</span><div><span class="detail-label">TÌNH TRẠNG TRANG</span><span class="detail-value">${pageStatus}</span></div></div>
+          ${releaseTimeMarkup}
+          <div class="detail-card"><span class="detail-icon icon-glyph" aria-hidden="true">📊</span><div><span class="detail-label">PHẦN TRĂM AN TOÀN</span><span class="detail-value">${safetyPercent}%</span><div class="safety-meter"><span class="meter-fill" style="--target: ${safetyPercent}%"></span></div></div></div>`;
         modalBackdrop.hidden = false;
         modalBackdrop.classList.remove('is-open');
         requestAnimationFrame(() => modalBackdrop.classList.add('is-open'));
