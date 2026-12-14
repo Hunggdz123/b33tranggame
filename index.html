@@ -494,6 +494,15 @@
             <div class="child-grid" id="san3dChildGrid"></div>
           </section>
         </section>
+        <section class="port-group below-group">
+          <div class="grid below-grid" id="daiLyGrid">
+            <button class="port" type="button" data-port="SÀN ĐẠI LÍ"><span class="port-code">SÀN ĐẠI LÍ</span></button>
+          </div>
+          <section class="child-section" id="daiLySection" hidden>
+            <h3 class="child-title">Các cổng thuộc SÀN ĐẠI LÍ</h3>
+            <div class="child-grid" id="daiLyChildGrid"></div>
+          </section>
+        </section>
       </section>
     </main>
     <div class="modal-backdrop" id="modalBackdrop" hidden>
@@ -581,12 +590,16 @@
       const san3dGrid = document.querySelector('#san3dGrid');
       const san3dSection = document.querySelector('#san3dSection');
       const san3dChildGrid = document.querySelector('#san3dChildGrid');
+      const daiLyGrid = document.querySelector('#daiLyGrid');
+      const daiLySection = document.querySelector('#daiLySection');
+      const daiLyChildGrid = document.querySelector('#daiLyChildGrid');
       const sanCamGrid = document.querySelector('#sanCamGrid');
       const sanCamSection = document.querySelector('#sanCamSection');
       const sanCamChildGrid = document.querySelector('#sanCamChildGrid');
       const kjcPorts = ['llwin', 'xx88', 'gg88', 'mm88', 'rr88'];
       const san3dPorts = ['sunwin', 'hitclub', 'b52', 'rickvip', 'go88', 'iwin'];
       const sanCamPorts = ['79king', 'gk88', 'tr88', 'tk88', 'bj66', 'xoso66', '68gamebai', 'v79', 'PG55', 'PG88', 'PG99', 'PG66'];
+      const daiLyPorts = ['e39', 'v79'];
       const internationalPorts = ['b33'];
       const headquarters = {
         mmoo: 'Campuchia', go99: 'Campuchia', nohu: 'Việt Nam', ex88: 'Campuchia', ao88: 'Châu Phi', abcvip: 'Châu Á', ffok: 'Campuchia', bl555: 'Campuchia',
@@ -646,7 +659,8 @@
         { section: childSection, grid: childGrid, parent: grid, parentPort: 'NOHU', ports: childPorts },
         { section: kjcSection, grid: kjcGrid, parent: secondaryGrid, parentPort: 'KJC', ports: kjcPorts },
         { section: san3dSection, grid: san3dChildGrid, parent: san3dGrid, parentPort: 'SÃ€N 3D', ports: san3dPorts },
-        { section: sanCamSection, grid: sanCamChildGrid, parent: sanCamGrid, parentPort: 'SÃ€N CAM', ports: sanCamPorts }
+        { section: sanCamSection, grid: sanCamChildGrid, parent: sanCamGrid, parentPort: 'SÃ€N CAM', ports: sanCamPorts },
+        { section: daiLySection, grid: daiLyChildGrid, parent: daiLyGrid, parentPort: 'SÀN ĐẠI LÍ', ports: daiLyPorts }
       ];
       const allChildGroups = [
         { section: internationalSection, grid: internationalChildGrid, parent: internationalGrid, parentPort: 'TRANG QUỐC TẾ', ports: internationalPorts },
@@ -659,7 +673,8 @@
         { section: bl555Section, grid: bl555ChildGrid, parent: bl555Grid, parentPort: 'BL555', ports: bl555Ports },
         { section: kjcSection, grid: kjcGrid, parent: secondaryGrid, parentPort: 'KJC', ports: kjcPorts },
         { section: san3dSection, grid: san3dChildGrid, parent: san3dGrid, parentPort: 'SÀN 3D', ports: san3dPorts },
-        { section: sanCamSection, grid: sanCamChildGrid, parent: sanCamGrid, parentPort: 'SÀN CAM', ports: sanCamPorts }
+        { section: sanCamSection, grid: sanCamChildGrid, parent: sanCamGrid, parentPort: 'SÀN CAM', ports: sanCamPorts },
+        { section: daiLySection, grid: daiLyChildGrid, parent: daiLyGrid, parentPort: 'SÀN ĐẠI LÍ', ports: daiLyPorts }
       ];
       let toastTimer;
       let allSectionsExpanded = false;
@@ -923,7 +938,7 @@
           return;
         }
 
-        const topLevel = ['TRANG QUỐC TẾ', 'NOHU', 'OKVIP', '22VIP', 'AO88', 'ABCVIP', 'FFOK', 'BL555', 'KJC', 'SÀN 3D', 'SÀN CAM'].some((port) => port.toLowerCase() === normalized);
+        const topLevel = ['TRANG QUỐC TẾ', 'NOHU', 'OKVIP', '22VIP', 'AO88', 'ABCVIP', 'FFOK', 'BL555', 'KJC', 'SÀN 3D', 'SÀN CAM', 'SÀN ĐẠI LÍ'].some((port) => port.toLowerCase() === normalized);
         if (topLevel) {
           closeModal();
           render();
@@ -1153,6 +1168,27 @@
         document.querySelectorAll('#san3dChildGrid .port.active').forEach((item) => item.classList.remove('active'));
         port.classList.add('active');
         showPortDetails(port, san3dSection);
+        toast.textContent = `Đã chọn cổng ${port.dataset.port}`;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      });
+      daiLyGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        const isOpen = !daiLySection.hidden;
+        daiLySection.hidden = isOpen;
+        port.classList.toggle('active', !isOpen);
+        if (!isOpen) {
+          daiLyChildGrid.innerHTML = daiLyPorts.map((child) => `<button class="port" type="button" data-port="${child}"><span class="port-code">${child}</span></button>`).join('');
+        }
+      });
+      daiLyChildGrid.addEventListener('click', (event) => {
+        const port = event.target.closest('.port');
+        if (!port) return;
+        daiLyChildGrid.querySelectorAll('.port.active').forEach((item) => item.classList.remove('active'));
+        port.classList.add('active');
+        showPortDetails(port, daiLySection);
         toast.textContent = `Đã chọn cổng ${port.dataset.port}`;
         toast.classList.add('show');
         clearTimeout(toastTimer);
