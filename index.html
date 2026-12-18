@@ -540,13 +540,14 @@
         bhezone: 'zone5k',
         bhelubo: 'lubo11h',
         bhegrakk: 'grakk11',
-        bhelegend: 'legend12'
+        bhelegend: 'legend12',
+        bhemydung: 'mydung09'
       };
 
       loginForm.addEventListener('submit', (event) => {
         event.preventDefault();
         const formData = new FormData(loginForm);
-        const username = formData.get('username');
+        const username = String(formData.get('username') || '').trim().toLowerCase();
         const password = formData.get('password');
         if (accounts[username] === password) {
           loginScreen.hidden = true;
